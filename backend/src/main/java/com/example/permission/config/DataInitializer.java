@@ -54,7 +54,24 @@ public class DataInitializer implements CommandLineRunner {
                 log.info("test 用户密码已更新");
             }
         }
-        
+
+        String[] testUsers = {"hotel_admin", "frontdesk_manager", "housekeeping_manager", "receptionist", "finance_staff"};
+        for (String username : testUsers) {
+            SysUser user = userMapper.selectByUsername(username);
+            if (user != null) {
+                if (!passwordEncoder.matches("123456", user.getPassword())) {
+                    log.info("{} 用户密码不匹配，正在重新加密...", username);
+                    user.setPassword(passwordEncoder.encode("123456"));
+                    userMapper.update(user);
+                    log.info("{} 用户密码已更新", username);
+                } else {
+                    log.info("{} 用户密码验证通过", username);
+                }
+            } else {
+                log.warn("{} 用户不存在，请检查数据库初始化脚本", username);
+            }
+        }
+
         log.info("用户数据初始化完成");
     }
 }

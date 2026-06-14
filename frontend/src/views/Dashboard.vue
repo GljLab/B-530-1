@@ -20,7 +20,6 @@
     </el-row>
     
     <el-row :gutter="20" class="stat-row">
-      <!-- 统计卡片 -->
       <el-col :xs="12" :sm="6">
         <el-card class="stat-card" shadow="hover">
           <div class="stat-content">
@@ -28,8 +27,8 @@
               <el-icon :size="28"><User /></el-icon>
             </div>
             <div class="stat-info">
-              <div class="stat-value">{{ stats.userCount }}</div>
-              <div class="stat-label">用户总数</div>
+              <div class="stat-value">{{ hotelStats.totalBuildings }}</div>
+              <div class="stat-label">楼栋总数</div>
             </div>
           </div>
         </el-card>
@@ -39,11 +38,11 @@
         <el-card class="stat-card" shadow="hover">
           <div class="stat-content">
             <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%)">
-              <el-icon :size="28"><Avatar /></el-icon>
+              <el-icon :size="28"><Key /></el-icon>
             </div>
             <div class="stat-info">
-              <div class="stat-value">{{ stats.roleCount }}</div>
-              <div class="stat-label">角色总数</div>
+              <div class="stat-value">{{ hotelStats.totalRooms }}</div>
+              <div class="stat-label">房间总数</div>
             </div>
           </div>
         </el-card>
@@ -53,11 +52,11 @@
         <el-card class="stat-card" shadow="hover">
           <div class="stat-content">
             <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)">
-              <el-icon :size="28"><Menu /></el-icon>
+              <el-icon :size="28"><Tickets /></el-icon>
             </div>
             <div class="stat-info">
-              <div class="stat-value">{{ stats.menuCount }}</div>
-              <div class="stat-label">菜单总数</div>
+              <div class="stat-value">{{ hotelStats.activeRoomTypes }}</div>
+              <div class="stat-label">在售房型</div>
             </div>
           </div>
         </el-card>
@@ -67,11 +66,11 @@
         <el-card class="stat-card" shadow="hover">
           <div class="stat-content">
             <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)">
-              <el-icon :size="28"><Lock /></el-icon>
+              <el-icon :size="28"><OfficeBuilding /></el-icon>
             </div>
             <div class="stat-info">
-              <div class="stat-value">{{ stats.permCount }}</div>
-              <div class="stat-label">权限数量</div>
+              <div class="stat-value">{{ hotelStats.availableRooms }}</div>
+              <div class="stat-label">空闲房间</div>
             </div>
           </div>
         </el-card>
@@ -86,20 +85,32 @@
             <span>快捷入口</span>
           </template>
           <div class="quick-access-grid">
+            <div class="quick-item" @click="$router.push('/hotel/overview')" v-if="hasPermission('hotel:info:list')">
+              <el-icon :size="32" color="#667eea"><OfficeBuilding /></el-icon>
+              <span>酒店概览</span>
+            </div>
+            <div class="quick-item" @click="$router.push('/hotel/building')" v-if="hasPermission('hotel:building:list')">
+              <el-icon :size="32" color="#f5576c"><School /></el-icon>
+              <span>楼栋楼层</span>
+            </div>
+            <div class="quick-item" @click="$router.push('/hotel/roomType')" v-if="hasPermission('hotel:roomType:list')">
+              <el-icon :size="32" color="#4facfe"><Tickets /></el-icon>
+              <span>房型管理</span>
+            </div>
+            <div class="quick-item" @click="$router.push('/hotel/room')" v-if="hasPermission('hotel:room:list')">
+              <el-icon :size="32" color="#43e97b"><Key /></el-icon>
+              <span>房间管理</span>
+            </div>
+            <div class="quick-item" @click="$router.push('/hotel/dashboard')" v-if="hasPermission('hotel:dashboard:list')">
+              <el-icon :size="32" color="#e6a23c"><DataAnalysis /></el-icon>
+              <span>统计看板</span>
+            </div>
             <div class="quick-item" @click="$router.push('/system/user')" v-if="hasPermission('system:user:list')">
               <el-icon :size="32" color="#667eea"><User /></el-icon>
               <span>用户管理</span>
             </div>
-            <div class="quick-item" @click="$router.push('/system/role')" v-if="hasPermission('system:role:list')">
-              <el-icon :size="32" color="#f5576c"><Avatar /></el-icon>
-              <span>角色管理</span>
-            </div>
-            <div class="quick-item" @click="$router.push('/system/menu')" v-if="hasPermission('system:menu:list')">
-              <el-icon :size="32" color="#4facfe"><Menu /></el-icon>
-              <span>菜单管理</span>
-            </div>
             <div class="quick-item" @click="$router.push('/profile')">
-              <el-icon :size="32" color="#43e97b"><Setting /></el-icon>
+              <el-icon :size="32" color="#909399"><Setting /></el-icon>
               <span>个人中心</span>
             </div>
           </div>
@@ -112,15 +123,17 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '@/stores/user'
-import { User, Avatar, Menu, Lock, Setting } from '@element-plus/icons-vue'
+import { User, Avatar, Menu, Lock, Setting, Key, Tickets, OfficeBuilding, School, DataAnalysis } from '@element-plus/icons-vue'
+import api from '@/api'
 
 const userStore = useUserStore()
 
-const stats = ref({
-  userCount: 0,
-  roleCount: 0,
-  menuCount: 0,
-  permCount: 0
+const hotelStats = ref({
+  totalBuildings: 0,
+  totalFloors: 0,
+  totalRooms: 0,
+  activeRoomTypes: 0,
+  availableRooms: 0
 })
 
 const currentDate = computed(() => {
@@ -133,13 +146,14 @@ const hasPermission = (permission) => {
   return userStore.hasPermission(permission)
 }
 
-onMounted(() => {
-  // 模拟加载统计数据
-  stats.value = {
-    userCount: 12,
-    roleCount: 5,
-    menuCount: 18,
-    permCount: 36
+onMounted(async () => {
+  try {
+    const res = await api.hotel.getDashboardOverview()
+    if (res.code === 200 && res.data) {
+      hotelStats.value = res.data
+    }
+  } catch (e) {
+    // ignore
   }
 })
 </script>

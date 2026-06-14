@@ -3,8 +3,8 @@
     <!-- 侧边栏 -->
     <el-aside :width="isCollapse ? '64px' : '220px'" class="layout-aside">
       <div class="logo">
-        <span v-if="!isCollapse">权限管理系统</span>
-        <span v-else>权</span>
+        <span v-if="!isCollapse">智慧酒店管理平台</span>
+        <span v-else>酒</span>
       </div>
       
       <el-menu
@@ -45,6 +45,37 @@
           <el-menu-item index="/system/dataPerm" v-if="hasPermission('system:dataPerm:list')">
             <el-icon><Lock /></el-icon>
             <span>数据权限</span>
+          </el-menu-item>
+        </el-sub-menu>
+        <el-sub-menu index="/hotel" v-if="hasHotelPermission">
+          <template #title>
+            <el-icon><House /></el-icon>
+            <span>酒店管理</span>
+          </template>
+
+          <el-menu-item index="/hotel/overview" v-if="hasPermission('hotel:info:list')">
+            <el-icon><OfficeBuilding /></el-icon>
+            <span>酒店概览</span>
+          </el-menu-item>
+
+          <el-menu-item index="/hotel/building" v-if="hasPermission('hotel:building:list')">
+            <el-icon><School /></el-icon>
+            <span>楼栋楼层</span>
+          </el-menu-item>
+
+          <el-menu-item index="/hotel/roomType" v-if="hasPermission('hotel:roomType:list')">
+            <el-icon><Tickets /></el-icon>
+            <span>房型管理</span>
+          </el-menu-item>
+
+          <el-menu-item index="/hotel/room" v-if="hasPermission('hotel:room:list')">
+            <el-icon><Key /></el-icon>
+            <span>房间管理</span>
+          </el-menu-item>
+
+          <el-menu-item index="/hotel/dashboard" v-if="hasPermission('hotel:dashboard:list')">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>统计看板</span>
           </el-menu-item>
         </el-sub-menu>
       </el-menu>
@@ -109,7 +140,8 @@ import { useUserStore } from '@/stores/user'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import {
   HomeFilled, Setting, User, Avatar, Menu, Lock,
-  Expand, Fold, ArrowDown, SwitchButton
+  Expand, Fold, ArrowDown, SwitchButton,
+  House, OfficeBuilding, School, Tickets, Key, DataAnalysis
 } from '@element-plus/icons-vue'
 
 const route = useRoute()
@@ -129,6 +161,14 @@ const hasSystemPermission = computed(() => {
          hasPermission('system:role:list') ||
          hasPermission('system:menu:list') ||
          hasPermission('system:dataPerm:list')
+})
+
+const hasHotelPermission = computed(() => {
+  return hasPermission('hotel:info:list') ||
+         hasPermission('hotel:building:list') ||
+         hasPermission('hotel:roomType:list') ||
+         hasPermission('hotel:room:list') ||
+         hasPermission('hotel:dashboard:list')
 })
 
 const toggleCollapse = () => {

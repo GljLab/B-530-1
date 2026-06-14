@@ -51,6 +51,42 @@ const routes = [
         name: 'SystemDataPerm',
         component: () => import('@/views/system/DataPermission.vue'),
         meta: { title: '数据权限', icon: 'Lock', permission: 'system:dataPerm:list' }
+      },
+      {
+        path: 'hotel/overview',
+        name: 'HotelOverview',
+        component: () => import('@/views/hotel/HotelOverview.vue'),
+        meta: { title: '酒店概览', icon: 'OfficeBuilding', permission: 'hotel:info:list' }
+      },
+      {
+        path: 'hotel/building',
+        name: 'BuildingFloor',
+        component: () => import('@/views/hotel/BuildingFloor.vue'),
+        meta: { title: '楼栋楼层', icon: 'School', permission: 'hotel:building:list' }
+      },
+      {
+        path: 'hotel/roomType',
+        name: 'RoomType',
+        component: () => import('@/views/hotel/RoomType.vue'),
+        meta: { title: '房型管理', icon: 'Tickets', permission: 'hotel:roomType:list' }
+      },
+      {
+        path: 'hotel/room',
+        name: 'RoomManage',
+        component: () => import('@/views/hotel/RoomManage.vue'),
+        meta: { title: '房间管理', icon: 'Key', permission: 'hotel:room:list' }
+      },
+      {
+        path: 'hotel/room/:id',
+        name: 'RoomDetail',
+        component: () => import('@/views/hotel/RoomDetail.vue'),
+        meta: { title: '房间详情', icon: 'Key', permission: 'hotel:room:query' }
+      },
+      {
+        path: 'hotel/dashboard',
+        name: 'HotelDashboard',
+        component: () => import('@/views/hotel/HotelDashboard.vue'),
+        meta: { title: '统计看板', icon: 'DataAnalysis', permission: 'hotel:dashboard:list' }
       }
     ]
   },
@@ -70,7 +106,7 @@ const router = createRouter({
 // 路由守卫
 router.beforeEach(async (to, from, next) => {
   // 设置页面标题
-  document.title = to.meta.title ? `${to.meta.title} - 多重权限管理系统` : '多重权限管理系统'
+  document.title = to.meta.title ? `${to.meta.title} - 智慧酒店管理平台` : '智慧酒店管理平台'
   
   const userStore = useUserStore()
   const token = userStore.token
