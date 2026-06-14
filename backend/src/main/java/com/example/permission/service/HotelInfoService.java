@@ -46,16 +46,20 @@ public class HotelInfoService {
     @Transactional(rollbackFor = Exception.class)
     public void saveHotelInfo(HotelInfo hotelInfo) {
         hotelInfo.setUpdateTime(LocalDateTime.now());
-        if (hotelInfo.getId() != null) {
-            HotelInfo existing = hotelInfoMapper.selectOneById(hotelInfo.getId());
-            if (existing != null) {
-                hotelInfoMapper.update(hotelInfo);
-                return;
-            }
+        QueryWrapper existQuery = QueryWrapper.create()
+                .from(HotelInfo.class)
+                .where(HOTEL_INFO.DELETED.eq(0));
+        HotelInfo existing = hotelInfoMapper.selectOneByQuery(existQuery);
+        if (existing != null) {
+            hotelInfo.setId(existing.getId());
+            hotelInfo.setCreateTime(existing.getCreateTime());
+            hotelInfo.setDeleted(0);
+            hotelInfoMapper.update(hotelInfo);
+        } else {
+            hotelInfo.setCreateTime(LocalDateTime.now());
+            hotelInfo.setDeleted(0);
+            hotelInfoMapper.insert(hotelInfo);
         }
-        hotelInfo.setCreateTime(LocalDateTime.now());
-        hotelInfo.setDeleted(0);
-        hotelInfoMapper.insert(hotelInfo);
     }
 
     public List<HotelFacility> getFacilities(Long hotelId) {

@@ -383,7 +383,12 @@ const loadFacilities = async () => {
   try {
     const res = await api.hotel.getFacilities(hotelInfo.value.id)
     if (res.code === 200) {
-      facilities.value = res.data || []
+      facilities.value = (res.data || []).map(f => ({
+        ...f,
+        name: f.facilityName || f.name,
+        icon: f.facilityIcon || f.icon,
+        color: f.description || f.color || '#667eea'
+      }))
     }
   } catch {
     facilities.value = []
@@ -537,7 +542,14 @@ const removeFacilityItem = (index) => {
 const handleSaveFacilities = async () => {
   facilitySaving.value = true
   try {
-    const res = await api.hotel.saveFacilities(hotelInfo.value.id, facilityEditList.value)
+    const payload = facilityEditList.value.map((f, index) => ({
+      ...f,
+      facilityName: f.name,
+      facilityIcon: f.icon,
+      description: f.color,
+      sortOrder: index
+    }))
+    const res = await api.hotel.saveFacilities(hotelInfo.value.id, payload)
     if (res.code === 200) {
       ElMessage.success('保存成功')
       facilityDialogVisible.value = false

@@ -386,12 +386,12 @@ const floorStatusLabel = (status) => {
 }
 
 const roomStatusType = (status) => {
-  const map = { 1: 'success', 2: 'warning', 3: 'danger', 4: 'info' }
+  const map = { 1: 'success', 2: 'warning', 3: 'primary', 4: 'info', 5: 'info', 6: 'danger', 7: 'info' }
   return map[status] || 'info'
 }
 
 const roomStatusLabel = (status) => {
-  const map = { 1: '空闲', 2: '已入住', 3: '维修中', 4: '已预订' }
+  const map = { 1: '空闲', 2: '已预订', 3: '已入住', 4: '待清洁', 5: '清洁中', 6: '维修中', 7: '停用' }
   return map[status] || '未知'
 }
 
@@ -425,9 +425,11 @@ const loadBuildings = async () => {
 
 const loadFloorRooms = async (floorId) => {
   try {
-    const res = await api.hotel.getRoomPage({ floorId, pageSize: 100 })
+    const res = await api.hotel.getRoomPage({ floorId, pageNum: 1, pageSize: 100 })
     if (res.code === 200) {
       floorRooms.value = res.data?.records || res.data || []
+    } else {
+      floorRooms.value = []
     }
   } catch {
     floorRooms.value = []

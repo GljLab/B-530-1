@@ -59,7 +59,7 @@ public class RoomService {
 
     public PageResult<Room> pageList(Integer pageNum, Integer pageSize, String roomNumber,
                                       Long buildingId, Long floorId, Long roomTypeId,
-                                      Integer status, String orientation, String viewType) {
+                                      List<Integer> status, String orientation, String viewType) {
         QueryWrapper query = QueryWrapper.create()
                 .from(Room.class)
                 .where(ROOM.DELETED.eq(0));
@@ -75,8 +75,8 @@ public class RoomService {
         if (roomTypeId != null) {
             query.and(ROOM.ROOM_TYPE_ID.eq(roomTypeId));
         }
-        if (status != null) {
-            query.and(ROOM.STATUS.eq(status));
+        if (status != null && !status.isEmpty()) {
+            query.and(ROOM.STATUS.in(status));
         }
         if (StringUtils.hasText(orientation)) {
             query.and(ROOM.ORIENTATION.eq(orientation));
@@ -101,7 +101,7 @@ public class RoomService {
             if (roomType != null) {
                 QueryWrapper imageQuery = QueryWrapper.create()
                         .from(HotelImage.class)
-                        .where(HOTEL_IMAGE.REF_TYPE.eq("room_type"))
+                        .where(HOTEL_IMAGE.REF_TYPE.eq("roomType"))
                         .and(HOTEL_IMAGE.REF_ID.eq(roomType.getId()))
                         .orderBy(HOTEL_IMAGE.SORT_ORDER.asc());
                 roomType.setImages(hotelImageMapper.selectListByQuery(imageQuery));
@@ -242,7 +242,7 @@ public class RoomService {
             room.setRoomTypeName(roomType.getTypeName());
             QueryWrapper imageQuery = QueryWrapper.create()
                     .from(HotelImage.class)
-                    .where(HOTEL_IMAGE.REF_TYPE.eq("room_type"))
+                    .where(HOTEL_IMAGE.REF_TYPE.eq("roomType"))
                     .and(HOTEL_IMAGE.REF_ID.eq(roomType.getId()))
                     .orderBy(HOTEL_IMAGE.SORT_ORDER.asc());
             roomType.setImages(hotelImageMapper.selectListByQuery(imageQuery));

@@ -40,7 +40,7 @@ public class RoomController {
             @RequestParam(required = false) Long buildingId,
             @RequestParam(required = false) Long floorId,
             @RequestParam(required = false) Long roomTypeId,
-            @RequestParam(required = false) Integer status,
+            @RequestParam(required = false) List<Integer> status,
             @RequestParam(required = false) String orientation,
             @RequestParam(required = false) String viewType) {
         PageResult<Room> result = roomService.pageList(pageNum, pageSize, roomNumber, buildingId, floorId, roomTypeId, status, orientation, viewType);

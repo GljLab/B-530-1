@@ -167,7 +167,7 @@ public class RoomTypeService {
     private List<HotelImage> loadImages(Long roomTypeId) {
         QueryWrapper query = QueryWrapper.create()
                 .from(HotelImage.class)
-                .where(HOTEL_IMAGE.REF_TYPE.eq("room_type"))
+                .where(HOTEL_IMAGE.REF_TYPE.eq("roomType"))
                 .and(HOTEL_IMAGE.REF_ID.eq(roomTypeId))
                 .orderBy(HOTEL_IMAGE.SORT_ORDER.asc());
         return hotelImageMapper.selectListByQuery(query);
